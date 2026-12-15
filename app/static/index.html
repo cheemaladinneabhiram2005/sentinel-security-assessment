@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Sentinel | Security Assessment Workspace</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172b3a;
+      background: #f2f6f7;
+      font-synthesis: none;
+      --ink: #172b3a;
+      --muted: #62727d;
+      --line: #dce5e8;
+      --teal: #087e83;
+      --teal-dark: #056368;
+      --paper: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 18px max(24px, calc((100% - 1180px) / 2));
+      background: #102b38; color: white;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 750; letter-spacing: .02em; }
+    .mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 10px; background: #1d777c; }
+    header small { color: #c1d5d8; }
+    main { max-width: 1180px; margin: 0 auto; padding: 30px 24px 60px; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 22px; }
+    h1 { margin: 0 0 7px; font-size: clamp(25px, 4vw, 34px); letter-spacing: -.035em; }
+    h2 { margin: 0; font-size: 19px; }
+    h3 { margin: 0 0 14px; font-size: 16px; }
+    p { color: var(--muted); line-height: 1.55; }
+    .intro p { margin: 0; }
+    .badge { white-space: nowrap; border: 1px solid #b8d9d6; border-radius: 999px; padding: 7px 11px; color: #056368; background: #e8f5f2; font-size: 12px; font-weight: 700; }
+    .notice { margin: 0 0 22px; border: 1px solid #ead8a8; border-left: 4px solid #c38a18; border-radius: 9px; padding: 12px 15px; color: #634b17; background: #fff9e9; font-size: 13px; line-height: 1.5; }
+    .layout { display: grid; grid-template-columns: minmax(270px, .8fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+    .stack { display: grid; gap: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 13px; padding: 19px; background: var(--paper); box-shadow: 0 5px 18px #1838430a; }
+    .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    label { display: block; margin: 12px 0 6px; color: #354b59; font-size: 12px; font-weight: 700; }
+    input, textarea, select {
+      width: 100%; border: 1px solid #cbd8dc; border-radius: 7px; padding: 10px 11px;
+      background: white; color: var(--ink); font: inherit; font-size: 14px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: 3px solid #087e8326; border-color: var(--teal); }
+    button, .button {
+      display: inline-flex; min-height: 38px; justify-content: center; align-items: center;
+      border: 0; border-radius: 7px; padding: 9px 13px; background: var(--teal);
+      color: white; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    button:hover, .button:hover { background: var(--teal-dark); }
+    button.secondary { border: 1px solid var(--line); background: white; color: var(--ink); }
+    button.secondary:hover { background: #f0f5f6; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .full { width: 100%; margin-top: 14px; }
+    .assessment-list { display: grid; gap: 7px; max-height: 250px; overflow: auto; }
+    .assessment-choice { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: #f4f7f8; color: var(--ink); }
+    .assessment-choice:hover, .assessment-choice.selected { border-color: #9dcac8; background: #eaf5f3; color: var(--ink); }
+    .assessment-choice span { display: block; overflow-wrap: anywhere; }
+    .assessment-choice small { display: block; margin-top: 4px; color: var(--muted); font-weight: 500; }
+    .empty { border: 1px dashed #cbd8dc; border-radius: 9px; padding: 28px 18px; color: var(--muted); text-align: center; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 15px 0; }
+    .metric { border: 1px solid var(--line); border-radius: 9px; padding: 12px; background: #fbfcfc; }
+    .metric strong { display: block; font-size: 22px; }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .scope { margin: 7px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .task { border: 1px solid var(--line); border-radius: 10px; padding: 15px; margin-top: 11px; }
+    .task-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .task h3 { margin: 0 0 5px; }
+    .task p { margin: 8px 0; font-size: 13px; }
+    .task-meta { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .045em; }
+    .severity { padding: 4px 8px; border-radius: 999px; background: #edf1f3; color: #455660; font-size: 11px; font-weight: 750; }
+    .severity.high, .severity.critical { background: #ffe8e5; color: #a53d2d; }
+    .severity.medium { background: #fff2d6; color: #845b0d; }
+    details { margin-top: 10px; }
+    summary { color: var(--teal-dark); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .review-controls { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-top: 12px; align-items: end; }
+    .review-controls label { margin-top: 0; }
+    .review-controls input, .review-controls select { font-size: 12px; padding: 8px; }
+    .review-controls button { min-height: 34px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .toolbar button, .toolbar .button { min-height: 34px; }
+    .toolbar button.ai-on { background: #5655a7; }
+    .file-help { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .toast { position: fixed; right: 20px; bottom: 20px; max-width: min(420px, calc(100vw - 40px)); border-radius: 8px; padding: 12px 16px; background: #102b38; color: white; box-shadow: 0 5px 20px #0002; }
+    .toast.error { background: #912f28; }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      header { padding: 14px 18px; }
+      header small { display: none; }
+      main { padding: 22px 15px 40px; }
+      .intro { align-items: start; flex-direction: column; gap: 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .review-controls { grid-template-columns: 1fr; }
+      .metrics { gap: 7px; }
+      .metric { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">S</span> SENTINEL</div>
+    <small>Authorization-first security assessment workspace</small>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Assessment workspace</h1>
+        <p>Organize authorized scope, evidence, human review, and remediation.</p>
+      </div>
+      <span class="badge">PLANNING ONLY · NO TARGET TRAFFIC</span>
+    </section>
+    <div class="notice"><strong>Safety boundary:</strong> Plans are review suggestions, not verified vulnerabilities. This app does not crawl targets, run scanners, send test traffic, or perform exploit validation. Confirm authorization and validate findings manually in an approved test environment.</div>
+    <div class="layout">
+      <aside class="stack">
+        <section class="card">
+          <div class="card-heading"><h2>Assessments</h2></div>
+          <div id="assessmentList" class="assessment-list" aria-live="polite"></div>
+          <form id="assessmentForm">
+            <h3 style="margin-top:20px">New authorized assessment</h3>
+            <label for="assessmentName">Name</label>
+            <input id="assessmentName" required maxlength="120" placeholder="Staging security review">
+            <label for="assessmentScope">Exact authorized hostnames or IPs</label>
+            <textarea id="assessmentScope" required placeholder="staging.example.test&#10;api.example.test"></textarea>
+            <label for="assessmentDescription">Engagement notes</label>
+            <textarea id="assessmentDescription" maxlength="1000" placeholder="Owner, approval reference, environment"></textarea>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500">
+              <input id="assessmentAuthorized" type="checkbox" required style="width:auto">
+              I confirm I am authorized to assess these exact hosts.
+            </label>
+            <button class="full" type="submit">Create assessment</button>
+          </form>
+        </section>
+      </aside>
+      <section id="workspace">
+        <div class="card empty">Create or select an assessment to get started.</div>
+      </section>
+    </div>
+  </main>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script>
+    const listNode = document.getElementById("assessmentList");
+    const workspace = document.getElementById("workspace");
+    const toastNode = document.getElementById("toast");
+    let activeAssessment = null;
+    let toastTimer;
+    let useLocalAI = false;
+    let fieldIdCounter = 0;
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`;
+        try {
+          const body = await response.json();
+          detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return response.json();
+    }
+
+    function showToast(message, isError = false) {
+      toastNode.textContent = message;
+      toastNode.classList.toggle("error", isError);
+      toastNode.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastNode.classList.add("hidden"), 4500);
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    async function refreshAssessments(selectId) {
+      const assessments = await api("/assessments");
+      listNode.replaceChildren();
+      if (!assessments.length) {
+        listNode.append(element("p", "No assessments yet.", "scope"));
+        return;
+      }
+      for (const assessment of assessments) {
+        const button = element("button", undefined, `assessment-choice${assessment.id === selectId ? " selected" : ""}`);
+        button.type = "button";
+        const name = element("span", assessment.name);
+        const scope = element("small", assessment.scope_hosts.join(", "));
+        button.append(name, scope);
+        button.addEventListener("click", () => selectAssessment(assessment.id));
+        listNode.append(button);
+      }
+    }
+
+    async function selectAssessment(id) {
+      try {
+        activeAssessment = await api(`/assessments/${encodeURIComponent(id)}`);
+        await refreshAssessments(id);
+        renderWorkspace();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    function addField(form, labelText, name, placeholder, type = "text") {
+      const label = element("label", labelText);
+      const input = type === "textarea" ? element("textarea") : type === "select" ? element("select") : element("input");
+      input.name = name;
+      input.placeholder = placeholder;
+      if (type !== "textarea" && type !== "select") input.type = type;
+      if (name === "kind") {
+        for (const [value, text] of [
+          ["missing_security_headers", "Security headers"],
+          ["authentication_review", "Authentication"],
+          ["access_control_review", "Access control"],
+          ["api_configuration_review", "API configuration"],
+          ["input_handling_review", "Input handling"],
+          ["manual_observation", "Manual observation"]
+        ]) {
+          const option = element("option", text);
+          option.value = value;
+          input.append(option);
+        }
+      }
+      input.id = `field-${name}-${fieldIdCounter++}`;
+      label.htmlFor = input.id;
+      if (name === "evidence") input.required = true;
+      form.append(label, input);
+      return input;
+    }
+
+    function renderTask(task) {
+      const article = element("article", undefined, "task");
+      const top = element("div", undefined, "task-top");
+      const titleWrap = element("div");
+      titleWrap.append(element("h3", task.title), element("div", `${task.host} · ${(task.agents || [task.agent]).map(agent => agent.replaceAll("_", " ")).join(", ")} · ${task.status.replaceAll("_", " ")}`, "task-meta"));
+      const scoreLabel = task.score_type === "CVSS v3.1 base"
+        ? `${task.risk_score}/10 CVSS`
+        : `${task.risk_score}/4 triage`;
+      top.append(titleWrap, element("span", `${task.severity} · ${scoreLabel}`, `severity ${task.severity}`));
+      article.append(top);
+      article.append(element("p", `Analyst evidence: ${task.evidence}`));
+      const details = element("details");
+      details.append(element("summary", "Review steps and remediation"));
+      details.append(element("p", `Review: ${task.review_steps}`));
+      details.append(element("p", `Suggested regression test: ${task.test_case}`));
+      details.append(element("p", `Remediation: ${task.remediation}`));
+      article.append(details);
+      const controls = element("form", undefined, "review-controls");
+      const statusLabel = element("label", "Review status");
+      const statusSelect = element("select");
+      statusLabel.append(statusSelect);
+      for (const value of ["unreviewed", "confirmed", "false_positive", "accepted", "remediated"]) {
+        const option = element("option", value.replaceAll("_", " "));
+        option.value = value;
+        option.selected = value === task.status;
+        statusSelect.append(option);
+      }
+      const notesInput = element("input");
+      notesInput.value = task.analyst_notes || "";
+      notesInput.maxLength = 2000;
+      notesInput.placeholder = "Reviewer notes (optional)";
+      const notesLabel = element("label", "Notes");
+      notesLabel.append(notesInput);
+      const save = element("button", "Save");
+      save.type = "submit";
+      controls.append(statusLabel, notesLabel, save);
+      controls.addEventListener("submit", async event => {
+        event.preventDefault();
+        save.disabled = true;
+        try {
+          await api(`/assessments/${encodeURIComponent(activeAssessment.id)}/observations/${encodeURIComponent(task.id)}/review`, {
+            method: "PUT",
+            body: JSON.stringify({ status: statusSelect.value, notes: notesInput.value })
+          });
+          showToast("Review status saved.");
+          await selectAssessment(activeAssessment.id);
+        } catch (error) {
+          showToast(error.message, true);
+          save.disabled = false;
+        }
+      });
+      article.append(controls);
+      return article;
+    }
+
+    async function renderWorkspace() {
+      if (!activeAssessment) return;
+      const assessment = activeAssessment;
+      const plan = await api(
+        `/assessments/${encodeURIComponent(assessment.id)}/plan${useLocalAI ? "?use_local_ai=true" : ""}`,
+        { method: "POST" }
+      );
+      workspace.replaceChildren();
+      const card = element("section", undefined, "card");
+      const head = element("div", undefined, "card-heading");
+      const titleBox = element("div");
+      titleBox.append(element("h2", assessment.name));
+      titleBox.append(element("p", `Authorized scope: ${assessment.scope_hosts.join(", ")}`, "scope"));
+      const toolbar = element("div", undefined, "toolbar");
+      const report = element("a", "Download report", "button");
+      report.href = `/assessments/${encodeURIComponent(assessment.id)}/report`;
+      const aiButton = element("button", useLocalAI ? "Local AI: On" : "Plan with local AI");
+      aiButton.type = "button";
+      aiButton.title = "Opt-in Ollama analysis on localhost only. Install and start Ollama first.";
+      aiButton.classList.toggle("ai-on", useLocalAI);
+      aiButton.addEventListener("click", async () => {
+        useLocalAI = !useLocalAI;
+        try {
+          await renderWorkspace();
+          showToast(useLocalAI ? "Local AI drafts generated; review them before use." : "Local AI disabled.");
+        } catch (error) {
+          useLocalAI = false;
+          showToast(error.message, true);
+          await renderWorkspace();
+        }
+      });
+      toolbar.append(report, aiButton);
+      head.append(titleBox, toolbar);
+      card.append(head);
+
+      const metrics = element("div", undefined, "metrics");
+      const confirmed = plan.tasks.filter(task => task.status === "confirmed").length;
+      const open = plan.tasks.filter(task => task.status === "unreviewed").length;
+      for (const [value, label] of [[assessment.assets.length, "Assets"], [plan.tasks.length, "Review tasks"], [confirmed, "Manually confirmed"]]) {
+        const metric = element("div", undefined, "metric");
+        metric.append(element("strong", String(value)), element("span", label));
+        metrics.append(metric);
+      }
+      card.append(metrics);
+      card.append(element("p", `${open} tasks still need review. Scores are heuristic triage values, not CVSS.`));
+      workspace.append(card);
+
+      const forms = element("div", undefined, "layout");
+      const assetCard = element("section", undefined, "card");
+      assetCard.append(element("h3", "Register in-scope asset"));
+      const assetForm = element("form");
+      addField(assetForm, "Exact host", "host", "staging.example.test");
+      addField(assetForm, "Asset type", "asset_type", "web-application");
+      addField(assetForm, "Technologies (comma separated)", "technologies", "FastAPI, React");
+      addField(assetForm, "Notes", "notes", "Owner or architecture notes", "textarea");
+      const assetSubmit = element("button", "Add asset", "full");
+      assetSubmit.type = "submit";
+      assetForm.append(assetSubmit);
+      assetForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const data = new FormData(assetForm);
+        try {
+          await api(`/assessments/${encodeURIComponent(assessment.id)}/assets`, {
+            method: "POST",
+            body: JSON.stringify({
+              host: data.get("host"),
+              asset_type: data.get("asset_type") || "web-application",
+              technologies: String(data.get("technologies") || "").split(",").map(value => value.trim()).filter(Boolean),
+              notes: data.get("notes") || ""
+            })
+          });
+          showToast("Asset registered in scope.");
+          await selectAssessment(assessment.id);
+        } catch (error) { showToast(error.message, true); }
+      });
+      assetCard.append(assetForm);
+
+      const observationCard = element("section", undefined, "card");
+      observationCard.append(element("h3", "Add analyst observation"));
+      const observationForm = element("form");
+      const hostSelect = addField(observationForm, "Registered host", "host", "", "select");
+      for (const host of assessment.assets.map(asset => asset.host)) {
+        const option = element("option", host);
+        option.value = host;
+        hostSelect.append(option);
+      }
+      addField(observationForm, "Review area", "kind", "", "select");
+      addField(observationForm, "Evidence (no secrets)", "evidence", "Summarize the observed configuration or behavior", "textarea");
+      addField(observationForm, "Optional CVSS v3.1 base vector", "cvss_vector", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H");
+      const observationSubmit = element("button", "Add observation", "full");
+      observationSubmit.type = "submit";
+      observationSubmit.disabled = !assessment.assets.length;
+      observationForm.append(observationSubmit);
+      if (!assessment.assets.length) observationCard.append(element("p", "Register an in-scope asset before adding observations."));
+      observationForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const data = new FormData(observationForm);
+        try {
+          await api(`/assessments/${encodeURIComponent(assessment.id)}/observations`, {
+            method: "POST",
+            body: JSON.stringify({
+              host: data.get("host"),
+              kind: data.get("kind"),
+              evidence: data.get("evidence"),
+              cvss_vector: String(data.get("cvss_vector") || "").trim() || null
+            })
+          });
+          showToast("Observation saved for human review.");
+          await selectAssessment(assessment.id);
+        } catch (error) { showToast(error.message, true); }
+      });
+      observationCard.append(observationForm);
+      forms.append(assetCard, observationCard);
+      workspace.append(forms);
+
+      const taskCard = element("section", undefined, "card");
+      taskCard.append(element("h2", "Prioritized review plan"));
+      taskCard.append(element("p", plan.notice));
+      if (!plan.tasks.length) taskCard.append(element("div", "Add analyst observations to generate specialist review tasks.", "empty"));
+      else for (const task of plan.tasks) taskCard.append(renderTask(task));
+      workspace.append(taskCard);
+
+      const importCard = element("section", undefined, "card");
+      importCard.append(element("h3", "Import existing Burp or ZAP report"));
+      importCard.append(element("p", "Import a saved Burp XML or ZAP JSON report. Sentinel will not run a scanner; every imported item remains unverified until reviewed."));
+      const importForm = element("form");
+      const scannerLabel = element("label", "Report format");
+      const scanner = element("select");
+      scanner.name = "scanner";
+      for (const [value, text] of [["burp", "Burp XML"], ["zap", "OWASP ZAP JSON"]]) {
+        const option = element("option", text);
+        option.value = value;
+        scanner.append(option);
+      }
+      scannerLabel.append(scanner);
+      const fileLabel = element("label", "Scanner report (max 2 MiB)");
+      const file = element("input");
+      file.type = "file";
+      file.name = "report";
+      file.accept = ".xml,.json,application/xml,application/json";
+      file.required = true;
+      fileLabel.append(file);
+      const importButton = element("button", "Import report");
+      importButton.type = "submit";
+      importForm.append(scannerLabel, fileLabel, importButton);
+      importForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const selected = file.files && file.files[0];
+        if (!selected) return;
+        if (selected.size > 2 * 1024 * 1024) {
+          showToast("Report exceeds the 2 MiB import limit.", true);
+          return;
+        }
+        importButton.disabled = true;
+        try {
+          const response = await fetch(`/assessments/${encodeURIComponent(assessment.id)}/imports/${scanner.value}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: selected
+          });
+          if (!response.ok) {
+            const body = await response.json();
+            throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail));
+          }
+          const imported = await response.json();
+          showToast(`Imported ${imported.imported_count} unverified finding(s).`);
+          await selectAssessment(assessment.id);
+        } catch (error) {
+          showToast(error.message, true);
+          importButton.disabled = false;
+        }
+      });
+      importCard.append(importForm, element("p", "Imports are limited to registered hosts inside this assessment's exact authorized scope.", "file-help"));
+      workspace.append(importCard);
+
+      const inventory = element("section", undefined, "card");
+      inventory.append(element("h3", "Asset inventory"));
+      const surfaceMap = plan.attack_surface_map || {};
+      if (surfaceMap.ai_summary) {
+        inventory.append(element("p", `Local AI draft (unverified): ${surfaceMap.ai_summary.summary}`));
+        for (const question of surfaceMap.ai_summary.review_questions || []) {
+          inventory.append(element("p", `Owner question: ${question}`, "scope"));
+        }
+      } else {
+        inventory.append(element("p", surfaceMap.summary || "Inventory only; no target discovery was performed.", "scope"));
+      }
+      for (const asset of assessment.assets) {
+        inventory.append(element("p", `${asset.host} · ${asset.asset_type} · ${asset.technologies.join(", ") || "Technology not specified"}`, "scope"));
+      }
+      if (!assessment.assets.length) inventory.append(element("p", "No assets registered.", "scope"));
+      for (const gap of surfaceMap.coverage_gaps || []) {
+        inventory.append(element("p", `Inventory gap: ${gap}`, "scope"));
+      }
+      workspace.append(inventory);
+
+      const workflow = element("details", undefined, "card");
+      workflow.append(element("summary", "LangGraph workflow stages"));
+      for (const stage of plan.workflow) {
+        workflow.append(element("p", `${stage.agent.replaceAll("_", " ")} · ${stage.status}: ${stage.summary}`, "scope"));
+      }
+      workspace.append(workflow);
+
+      const standards = element("section", undefined, "card");
+      standards.append(element("h3", "Reference methodologies"));
+      for (const reference of plan.methodologies) {
+        const link = element("a", reference.name);
+        link.href = reference.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        standards.append(link);
+      }
+      workspace.append(standards);
+    }
+
+    document.getElementById("assessmentForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const name = document.getElementById("assessmentName").value;
+      const scopeHosts = document.getElementById("assessmentScope").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+      const description = document.getElementById("assessmentDescription").value;
+      const authorized = document.getElementById("assessmentAuthorized").checked;
+      try {
+        const assessment = await api("/assessments", {
+          method: "POST",
+          body: JSON.stringify({ name, scope_hosts: scopeHosts, description, authorized })
+        });
+        event.target.reset();
+        showToast("Authorized assessment created.");
+        await selectAssessment(assessment.id);
+      } catch (error) { showToast(error.message, true); }
+    });
+
+    refreshAssessments().catch(error => showToast(error.message, true));
+  </script>
+</body>
+</html>
